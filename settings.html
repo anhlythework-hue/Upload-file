@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - PhotoFlow</title>
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    
+    <!-- Splide CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-black: #1a1a1a;
+            --pure-white: #ffffff;
+            --warm-gray: #f8f8f8;
+            --soft-teal: #4a9b8e;
+            --warm-amber: #d4a574;
+            --muted-rose: #c9a5a5;
+            --light-gray: #e8e8e8;
+            --medium-gray: #9a9a9a;
+            --dark-gray: #2d2d2d;
+            
+            --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-display: 'Playfair Display', Georgia, serif;
+            
+            --spacing-xs: 8px;
+            --spacing-sm: 16px;
+            --spacing-md: 24px;
+            --spacing-lg: 32px;
+            --spacing-xl: 48px;
+            --spacing-xxl: 64px;
+            
+            --border-radius: 8px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.15);
+            
+            --transition-fast: 0.15s ease-out;
+            --transition-medium: 0.3s ease-out;
+            --transition-slow: 0.5s ease-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--primary-black);
+            background: var(--pure-white);
+            overflow-x: hidden;
+        }
+
+        /* Background Effects */
+        .bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.15;
+        }
+
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, 
+                rgba(248, 248, 248, 0.9) 0%, 
+                rgba(74, 155, 142, 0.03) 50%, 
+                rgba(248, 248, 248, 0.9) 100%);
+            z-index: -1;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--light-gray);
+            z-index: 1000;
+            padding: 0 var(--spacing-md);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .nav-brand {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--primary-black);
+            text-decoration: none;
+            letter-spacing: -0.01em;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: var(--spacing-lg);
+        }
+
+        .nav-link {
+            color: var(--dark-gray);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition-fast);
+            position: relative;
+            padding: var(--spacing-xs) 0;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--soft-teal);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--soft-teal);
+            border-radius: 1px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+            padding: var(--spacing-xl) var(--spacing-md);
+        }
+
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .settings-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xxl);
+        }
+
+        .settings-title {
+            font-family: var(--font-display);
+            font-size: 42px;
+            font-weight: 600;
+            color: var(--primary-black);
+            margin-bottom: var(--spacing-sm);
+            letter-spacing: -0.02em;
+        }
+
+        .settings-subtitle {
+            font-size: 18px;
+            color: var(--medium-gray);
+            font-weight: 400;
+        }
+
+        /* Settings Sections */
+        .settings-section {
+            background: var(--pure-white);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--light-gray);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .section-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--soft-teal), var(--warm-amber));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: var(--spacing-md);
+            color: var(--pure-white);
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--primary-black);
+        }
+
+        .section-description {
+            font-size: 14px;
+            color: var(--medium-gray);
+            margin-top: var(--spacing-xs);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--spacing-sm);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            background: var(--pure-white);
+            transition: var(--transition-fast);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--soft-teal);
+            box-shadow: 0 0 0 2px rgba(74, 155, 142, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: var(--spacing-sm);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            background: var(--pure-white);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--soft-teal);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: var(--spacing-sm);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            background: var(--pure-white);
+            resize: vertical;
+            min-height: 100px;
+            font-family: var(--font-primary);
+            transition: var(--transition-fast);
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--soft-teal);
+            box-shadow: 0 0 0 2px rgba(74, 155, 142, 0.1);
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--light-gray);
+            transition: var(--transition-fast);
+            border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: var(--pure-white);
+            transition: var(--transition-fast);
+            border-radius: 50%;
+            box-shadow: var(--shadow-sm);
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--soft-teal);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .toggle-text {
+            font-size: 14px;
+            color: var(--dark-gray);
+            font-weight: 500;
+        }
+
+        /* Profile Section */
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+        }
+
+        .avatar-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--pure-white);
+            box-shadow: var(--shadow-md);
+        }
+
+        .avatar-upload {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 36px;
+            height: 36px;
+            background: var(--soft-teal);
+            border: 3px solid var(--pure-white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            color: var(--pure-white);
+        }
+
+        .avatar-upload:hover {
+            background: #3a8a7e;
+            transform: scale(1.1);
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--primary-black);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .profile-email {
+            font-size: 16px;
+            color: var(--medium-gray);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: var(--spacing-lg);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--soft-teal);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--medium-gray);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Storage Section */
+        .storage-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .storage-item {
+            text-align: center;
+            padding: var(--spacing-md);
+            background: var(--warm-gray);
+            border-radius: var(--border-radius);
+        }
+
+        .storage-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--soft-teal);
+            line-height: 1;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .storage-label {
+            font-size: 14px;
+            color: var(--medium-gray);
+        }
+
+        .storage-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: var(--spacing-md) 0;
+        }
+
+        .storage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--soft-teal), var(--warm-amber));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .btn-primary {
+            background: var(--soft-teal);
+            color: var(--pure-white);
+        }
+
+        .btn-primary:hover {
+            background: #3a8a7e;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary {
+            background: var(--warm-gray);
+            color: var(--dark-gray);
+        }
+
+        .btn-secondary:hover {
+            background: var(--light-gray);
+        }
+
+        .btn-danger {
+            background: var(--muted-rose);
+            color: var(--pure-white);
+        }
+
+        .btn-danger:hover {
+            background: #b89595;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--soft-teal);
+            border: 1px solid var(--soft-teal);
+        }
+
+        .btn-outline:hover {
+            background: var(--soft-teal);
+            color: var(--pure-white);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--primary-black);
+            color: var(--pure-white);
+            text-align: center;
+            padding: var(--spacing-xl) var(--spacing-md);
+            margin-top: var(--spacing-xxl);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-text {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 90px;
+            right: var(--spacing-md);
+            background: var(--pure-white);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-sm) var(--spacing-md);
+            box-shadow: var(--shadow-lg);
+            z-index: 2000;
+            max-width: 300px;
+            font-weight: 500;
+        }
+
+        .notification-success {
+            border-left: 4px solid var(--soft-teal);
+            color: var(--soft-teal);
+        }
+
+        .notification-error {
+            border-left: 4px solid var(--muted-rose);
+            color: var(--muted-rose);
+        }
+
+        .notification-info {
+            border-left: 4px solid var(--warm-amber);
+            color: var(--warm-amber);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .settings-title {
+                font-size: 32px;
+            }
+            
+            .profile-section {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-stats {
+                justify-content: center;
+            }
+            
+            .storage-info {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .storage-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .settings-section {
+                padding: var(--spacing-lg);
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .slide-in-left {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        .slide-in-right {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Effects -->
+    <div class="bg-canvas" id="bgCanvas"></div>
+    <div class="bg-gradient"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">PhotoFlow</a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Upload</a></li>
+                <li><a href="gallery.html" class="nav-link">Gallery</a></li>
+                <li><a href="settings.html" class="nav-link active">Settings</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="settings-container">
+            <!-- Header -->
+            <div class="settings-header fade-in">
+                <h1 class="settings-title">Application Settings</h1>
+                <p class="settings-subtitle">Customize your PhotoFlow experience and manage your preferences</p>
+            </div>
+
+            <!-- Profile Section -->
+            <section class="settings-section fade-in">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="section-title">Profile</h2>
+                        <p class="section-description">Manage your personal information and account settings</p>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <div class="avatar-container">
+                        <img src="resources/camera-equipment.jpg" alt="Profile Avatar" class="avatar-image" id="avatarImage">
+                        <div class="avatar-upload" id="avatarUpload">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                <circle cx="12" cy="13" r="4"/>
+                            </svg>
+                        </div>
+                        <input type="file" id="avatarInput" accept="image/*" class="visually-hidden">
+                    </div>
+                    <div class="profile-info">
+                        <h3 class="profile-name" id="profileName">Photographer</h3>
+                        <p class="profile-email" id="profileEmail">photographer@example.com</p>
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="totalImagesCount">0</div>
+                                <div class="stat-label">Images</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="totalCollections">3</div>
+                                <div class="stat-label">Collections</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="memberSince">2024</div>
+                                <div class="stat-label">Member Since</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="displayName">Display Name</label>
+                    <input type="text" id="displayName" class="form-input" placeholder="Enter your display name" value="Photographer">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" id="email" class="form-input" placeholder="Enter your email" value="photographer@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="bio">Bio</label>
+                    <textarea id="bio" class="form-textarea" placeholder="Tell us about yourself...">Professional photographer specializing in landscape and portrait photography. Passionate about capturing moments and creating visual stories.</textarea>
+                </div>
+            </section>
+
+            <!-- Storage Section -->
+            <section class="settings-section fade-in">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="section-title">Storage & Usage</h2>
+                        <p class="section-description">Monitor your storage usage and manage your collection</p>
+                    </div>
+                </div>
+
+                <div class="storage-info">
+                    <div class="storage-item">
+                        <div class="storage-value" id="usedStorage">0 MB</div>
+                        <div class="storage-label">Used Storage</div>
+                    </div>
+                    <div class="storage-item">
+                        <div class="storage-value">5 GB</div>
+                        <div class="storage-label">Total Storage</div>
+                    </div>
+                    <div class="storage-item">
+                        <div class="storage-value" id="storagePercentage">0%</div>
+                        <div class="storage-label">Used Percentage</div>
+                    </div>
+                </div>
+
+                <div class="storage-bar">
+                    <div class="storage-fill" id="storageFill" style="width: 0%"></div>
+                </div>
+
+                <div style="display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-lg);">
+                    <button class="btn btn-outline" id="cleanupBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3,6 5,6 21,6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            <line x1="10" y1="11" x2="10" y2="17"/>
+                            <line x1="14" y1="11" x2="14" y2="17"/>
+                        </svg>
+                        Clean Up Storage
+                    </button>
+                    <button class="btn btn-secondary" id="exportBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7,10 12,15 17,10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Export Data
+                    </button>
+                </div>
+            </section>
+
+            <!-- Preferences Section -->
+            <section class="settings-section fade-in">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="section-title">Preferences</h2>
+                        <p class="section-description">Customize your application experience and default behaviors</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="toggle-label">
+                        <span class="toggle-text">Dark Mode</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="darkModeToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p style="font-size: 12px; color: var(--medium-gray); margin-top: var(--spacing-xs);">
+                        Switch to dark theme for better viewing in low light conditions
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <div class="toggle-label">
+                        <span class="toggle-text">Auto-save Uploads</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="autoSaveToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p style="font-size: 12px; color: var(--medium-gray); margin-top: var(--spacing-xs);">
+                        Automatically save images to local storage after upload
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <div class="toggle-label">
+                        <span class="toggle-text">Image Compression</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="compressionToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p style="font-size: 12px; color: var(--medium-gray); margin-top: var(--spacing-xs);">
+                        Compress images before upload to save storage space
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="defaultView">Default Gallery View</label>
+                    <select id="defaultView" class="form-select">
+                        <option value="grid">Grid View</option>
+                        <option value="list">List View</option>
+                        <option value="masonry">Masonry View</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="itemsPerPage">Items Per Page</label>
+                    <select id="itemsPerPage" class="form-select">
+                        <option value="20">20 items</option>
+                        <option value="50" selected>50 items</option>
+                        <option value="100">100 items</option>
+                        <option value="200">200 items</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Privacy Section -->
+            <section class="settings-section fade-in">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="section-title">Privacy & Security</h2>
+                        <p class="section-description">Control your data and privacy settings</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="toggle-label">
+                        <span class="toggle-text">Local Storage Only</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="localStorageToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p style="font-size: 12px; color: var(--medium-gray); margin-top: var(--spacing-xs);">
+                        Keep all data in browser local storage (no cloud sync)
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <div class="toggle-label">
+                        <span class="toggle-text">Analytics</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="analyticsToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <p style="font-size: 12px; color: var(--medium-gray); margin-top: var(--spacing-xs);">
+                        Help improve the app by sharing anonymous usage data
+                    </p>
+                </div>
+
+                <div style="display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-lg);">
+                    <button class="btn btn-danger" id="clearDataBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3,6 5,6 21,6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            <line x1="10" y1="11" x2="10" y2="17"/>
+                            <line x1="14" y1="11" x2="14" y2="17"/>
+                        </svg>
+                        Clear All Data
+                    </button>
+                    <button class="btn btn-outline" id="resetSettingsBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                        </svg>
+                        Reset Settings
+                    </button>
+                </div>
+            </section>
+
+            <!-- About Section -->
+            <section class="settings-section fade-in">
+                <div class="section-header">
+                    <div class="section-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="16" x2="12" y2="12"/>
+                            <line x1="12" y1="8" x2="12.01" y2="8"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="section-title">About PhotoFlow</h2>
+                        <p class="section-description">Information about the application</p>
+                    </div>
+                </div>
+
+                <div style="text-align: center; padding: var(--spacing-lg);">
+                    <h3 style="font-family: var(--font-display); font-size: 24px; margin-bottom: var(--spacing-sm);">PhotoFlow v1.0.0</h3>
+                    <p style="color: var(--medium-gray); margin-bottom: var(--spacing-lg);">
+                        Professional image management for creative professionals
+                    </p>
+                    <div style="display: flex; justify-content: center; gap: var(--spacing-md);">
+                        <button class="btn btn-secondary" onclick="window.open('https://github.com', '_blank')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+                            </svg>
+                            GitHub
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.open('https://photoflow.app/docs', '_blank')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14,2 14,8 20,8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                                <polyline points="10,9 9,9 8,9"/>
+                            </svg>
+                            Documentation
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-text">© 2024 PhotoFlow. Professional image management for creative professionals.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="main.js"></script>
+    
+    <script>
+        // Background particle animation using p5.js
+        let particles = [];
+        let canvas;
+
+        function setup() {
+            canvas = createCanvas(windowWidth, windowHeight);
+            canvas.parent('bgCanvas');
+            
+            // Create minimal particles for settings background
+            for (let i = 0; i < 25; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function draw() {
+            clear();
+            
+            // Update and display particles
+            for (let particle of particles) {
+                particle.update();
+                particle.display();
+            }
+        }
+
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+        }
+
+        class Particle {
+            constructor() {
+                this.x = random(width);
+                this.y = random(height);
+                this.vx = random(-0.2, 0.2);
+                this.vy = random(-0.2, 0.2);
+                this.size = random(1, 3);
+                this.opacity = random(0.03, 0.1);
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Wrap around edges
+                if (this.x < 0) this.x = width;
+                if (this.x > width) this.x = 0;
+                if (this.y < 0) this.y = height;
+                if (this.y > height) this.y = 0;
+            }
+
+            display() {
+                noStroke();
+                fill(74, 155, 142, this.opacity * 255);
+                ellipse(this.x, this.y, this.size);
+            }
+        }
+
+        // Settings Application
+        class SettingsApp {
+            constructor() {
+                this.settings = this.loadSettings();
+                this.initializeEventListeners();
+                this.updateUI();
+                this.updateStorageInfo();
+            }
+
+            loadSettings() {
+                const defaultSettings = {
+                    displayName: 'Photographer',
+                    email: 'photographer@example.com',
+                    bio: 'Professional photographer specializing in landscape and portrait photography.',
+                    darkMode: false,
+                    autoSave: true,
+                    compression: true,
+                    defaultView: 'grid',
+                    itemsPerPage: 50,
+                    localStorage: true,
+                    analytics: false
+                };
+
+                const saved = localStorage.getItem('photoFlowSettings');
+                return saved ? { ...defaultSettings, ...JSON.parse(saved) } : defaultSettings;
+            }
+
+            saveSettings() {
+                localStorage.setItem('photoFlowSettings', JSON.stringify(this.settings));
+                this.showNotification('Settings saved successfully', 'success');
+            }
+
+            initializeEventListeners() {
+                // Profile settings
+                document.getElementById('displayName').addEventListener('input', (e) => {
+                    this.settings.displayName = e.target.value;
+                    document.getElementById('profileName').textContent = e.target.value;
+                    this.saveSettings();
+                });
+
+                document.getElementById('email').addEventListener('input', (e) => {
+                    this.settings.email = e.target.value;
+                    document.getElementById('profileEmail').textContent = e.target.value;
+                    this.saveSettings();
+                });
+
+                document.getElementById('bio').addEventListener('input', (e) => {
+                    this.settings.bio = e.target.value;
+                    this.saveSettings();
+                });
+
+                // Avatar upload
+                document.getElementById('avatarUpload').addEventListener('click', () => {
+                    document.getElementById('avatarInput').click();
+                });
+
+                document.getElementById('avatarInput').addEventListener('change', (e) => {
+                    this.handleAvatarUpload(e.target.files[0]);
+                });
+
+                // Preferences
+                document.getElementById('darkModeToggle').addEventListener('change', (e) => {
+                    this.settings.darkMode = e.target.checked;
+                    this.applyTheme();
+                    this.saveSettings();
+                });
+
+                document.getElementById('autoSaveToggle').addEventListener('change', (e) => {
+                    this.settings.autoSave = e.target.checked;
+                    this.saveSettings();
+                });
+
+                document.getElementById('compressionToggle').addEventListener('change', (e) => {
+                    this.settings.compression = e.target.checked;
+                    this.saveSettings();
+                });
+
+                document.getElementById('defaultView').addEventListener('change', (e) => {
+                    this.settings.defaultView = e.target.value;
+                    this.saveSettings();
+                });
+
+                document.getElementById('itemsPerPage').addEventListener('change', (e) => {
+                    this.settings.itemsPerPage = parseInt(e.target.value);
+                    this.saveSettings();
+                });
+
+                // Privacy
+                document.getElementById('localStorageToggle').addEventListener('change', (e) => {
+                    this.settings.localStorage = e.target.checked;
+                    this.saveSettings();
+                });
+
+                document.getElementById('analyticsToggle').addEventListener('change', (e) => {
+                    this.settings.analytics = e.target.checked;
+                    this.saveSettings();
+                });
+
+                // Action buttons
+                document.getElementById('cleanupBtn').addEventListener('click', () => {
+                    this.cleanupStorage();
+                });
+
+                document.getElementById('exportBtn').addEventListener('click', () => {
+                    this.exportData();
+                });
+
+                document.getElementById('clearDataBtn').addEventListener('click', () => {
+                    this.clearAllData();
+                });
+
+                document.getElementById('resetSettingsBtn').addEventListener('click', () => {
+                    this.resetSettings();
+                });
+            }
+
+            updateUI() {
+                // Update form values
+                document.getElementById('displayName').value = this.settings.displayName;
+                document.getElementById('email').value = this.settings.email;
+                document.getElementById('bio').value = this.settings.bio;
+
+                // Update toggles
+                document.getElementById('darkModeToggle').checked = this.settings.darkMode;
+                document.getElementById('autoSaveToggle').checked = this.settings.autoSave;
+                document.getElementById('compressionToggle').checked = this.settings.compression;
+                document.getElementById('localStorageToggle').checked = this.settings.localStorage;
+                document.getElementById('analyticsToggle').checked = this.settings.analytics;
+
+                // Update selects
+                document.getElementById('defaultView').value = this.settings.defaultView;
+                document.getElementById('itemsPerPage').value = this.settings.itemsPerPage;
+
+                // Apply theme
+                this.applyTheme();
+            }
+
+            applyTheme() {
+                if (this.settings.darkMode) {
+                    document.body.classList.add('dark-theme');
+                } else {
+                    document.body.classList.remove('dark-theme');
+                }
+            }
+
+            updateStorageInfo() {
+                // Get storage info from imageManager if available
+                let totalSize = 0;
+                let imageCount = 0;
+
+                if (window.imageManager && window.imageManager.uploadedImages) {
+                    totalSize = window.imageManager.uploadedImages.reduce((sum, img) => sum + img.size, 0);
+                    imageCount = window.imageManager.uploadedImages.length;
+                }
+
+                const totalStorage = 5 * 1024 * 1024 * 1024; // 5GB in bytes
+                const percentage = totalStorage > 0 ? (totalSize / totalStorage * 100).toFixed(1) : 0;
+
+                // Update UI
+                document.getElementById('usedStorage').textContent = this.formatFileSize(totalSize);
+                document.getElementById('storagePercentage').textContent = percentage + '%';
+                document.getElementById('storageFill').style.width = percentage + '%';
+                document.getElementById('totalImagesCount').textContent = imageCount;
+
+                // Update profile stats
+                document.getElementById('memberSince').textContent = new Date().getFullYear();
+            }
+
+            handleAvatarUpload(file) {
+                if (!file || !file.type.startsWith('image/')) {
+                    this.showNotification('Please select a valid image file', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('avatarImage').src = e.target.result;
+                    this.settings.avatar = e.target.result;
+                    this.saveSettings();
+                };
+                reader.readAsDataURL(file);
+            }
+
+            cleanupStorage() {
+                if (!window.imageManager) return;
+
+                const confirmation = confirm('This will remove all cached thumbnails and optimize storage. Continue?');
+                if (!confirmation) return;
+
+                try {
+                    // Clear cached thumbnails
+                    const thumbnails = document.querySelectorAll('img[src^="blob:"], img[src^="data:"]');
+                    thumbnails.forEach(img => {
+                        if (img.src.startsWith('blob:')) {
+                            URL.revokeObjectURL(img.src);
+                        }
+                    });
+
+                    this.showNotification('Storage cleaned successfully', 'success');
+                    this.updateStorageInfo();
+                } catch (error) {
+                    this.showNotification('Error cleaning storage', 'error');
+                }
+            }
+
+            exportData() {
+                if (!window.imageManager) return;
+
+                const data = {
+                    images: window.imageManager.uploadedImages,
+                    settings: this.settings,
+                    exportDate: new Date().toISOString()
+                };
+
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `photoflow-export-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                URL.revokeObjectURL(url);
+                this.showNotification('Data exported successfully', 'success');
+            }
+
+            clearAllData() {
+                const confirmation = confirm('This will permanently delete all your images and settings. This action cannot be undone. Continue?');
+                if (!confirmation) return;
+
+                try {
+                    localStorage.clear();
+                    this.showNotification('All data cleared successfully', 'success');
+                    
+                    // Reload page after delay
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                } catch (error) {
+                    this.showNotification('Error clearing data', 'error');
+                }
+            }
+
+            resetSettings() {
+                const confirmation = confirm('This will reset all settings to their default values. Continue?');
+                if (!confirmation) return;
+
+                localStorage.removeItem('photoFlowSettings');
+                this.settings = this.loadSettings();
+                this.updateUI();
+                this.showNotification('Settings reset successfully', 'success');
+            }
+
+            formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                // Animate notification
+                if (typeof anime !== 'undefined') {
+                    anime({
+                        targets: notification,
+                        translateX: [300, 0],
+                        opacity: [0, 1],
+                        duration: 300,
+                        easing: 'easeOutQuad'
+                    });
+                    
+                    setTimeout(() => {
+                        anime({
+                            targets: notification,
+                            translateX: [0, 300],
+                            opacity: [1, 0],
+                            duration: 300,
+                            easing: 'easeInQuad',
+                            complete: () => notification.remove()
+                        });
+                    }, 3000);
+                } else {
+                    setTimeout(() => notification.remove(), 3000);
+                }
+            }
+        }
+
+        // Initialize settings app
+        document.addEventListener('DOMContentLoaded', () => {
+            window.settingsApp = new SettingsApp();
+            
+            // Smooth scroll animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all animation elements
+            document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right').forEach(el => {
+                observer.observe(el);
+            });
+
+            // Auto-save on input changes with debouncing
+            let saveTimeout;
+            const autoSave = () => {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(() => {
+                    window.settingsApp.saveSettings();
+                }, 500);
+            };
+
+            // Add auto-save to all inputs
+            document.querySelectorAll('input, textarea, select').forEach(input => {
+                if (!input.type === 'checkbox' && !input.type === 'file') {
+                    input.addEventListener('input', autoSave);
+                }
+            });
+
+            // Update storage info periodically
+            setInterval(() => {
+                window.settingsApp.updateStorageInfo();
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
